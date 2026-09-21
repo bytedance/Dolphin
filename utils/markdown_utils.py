@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 def extract_table_from_html(html_string):
     """Extract and clean table tags from HTML string"""
     try:
-        table_pattern = re.compile(r'<table.*?>.*?</table>', re.DOTALL)
+        table_pattern = re.compile(r'<table[^>]*>.*?</table>', re.DOTALL)
         tables = table_pattern.findall(html_string)
         tables = [re.sub(r'<table[^>]*>', '<table>', table) for table in tables]
         return '\n'.join(tables)
