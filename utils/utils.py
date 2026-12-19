@@ -155,18 +155,14 @@ def save_combined_pdf_results(all_page_results, pdf_path, save_dir, post_process
     return json_path
 
 
+_LAYOUT_BOX = re.compile(r'\[(\d*\.?\d+),(\d*\.?\d+),(\d*\.?\d+),(\d*\.?\d+)\]')
+
+
 def extract_labels_from_string(text):
     """
     from [202,217,921,325][para][author] extract para and author
     """
-    all_matches = re.findall(r'\[([^\]]+)\]', text)
-    
-    labels = []
-    for match in all_matches:
-        if not re.match(r'^\d+,\d+,\d+,\d+$', match):
-            labels.append(match)
-    
-    return labels
+    return re.findall(r'\[([^\]]+)\]', _LAYOUT_BOX.sub('', text))
 
 
 def parse_layout_string(bbox_str):
@@ -189,8 +185,7 @@ def parse_layout_string(bbox_str):
         if not segment:
             continue
         
-        coord_pattern = r'\[(\d*\.?\d+),(\d*\.?\d+),(\d*\.?\d+),(\d*\.?\d+)\]'
-        coord_match = re.search(coord_pattern, segment)
+        coord_match = _LAYOUT_BOX.search(segment)
         label_matches = extract_labels_from_string(segment)
         
         if coord_match and label_matches:
