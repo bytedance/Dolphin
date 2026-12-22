@@ -21,9 +21,9 @@ def extract_table_from_html(html_string):
 
 
 def remove_numeric_quad_ending(s: str) -> str:
-    pattern = r"\\quad\([^)]*\)"
-    result = re.sub(pattern, "", s)
-    return result
+    """Remove a trailing equation number, leaving any closing math delimiters."""
+    pattern = r"\\quad\(\d+(?:[.-]\d+)*[a-zA-Z]?\)(?=\s*[$]{0,2}\s*$)"
+    return re.sub(pattern, "", s)
 
 
 def aligned_to_array(latex: str) -> str:
