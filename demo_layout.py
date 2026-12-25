@@ -216,11 +216,10 @@ def main():
     
     # Set save directory
     save_dir = args.save_dir or (
-        args.input_path if os.path.isdir(args.input_path) else os.path.dirname(args.input_path)
+        args.input_path if os.path.isdir(args.input_path) else (os.path.dirname(args.input_path) or ".")
     )
     
-    # Create save directory if it doesn't exist
-    os.makedirs(save_dir, exist_ok=True)
+    setup_output_dirs(save_dir)
     
     # Collect files
     if os.path.isdir(args.input_path):
