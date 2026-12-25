@@ -102,17 +102,17 @@ class MarkdownConverter:
 
         # Define replacements for special formulas
         self.replace_dict = {
-            '\\bm': '\mathbf ',
-            '\eqno': '\quad ',
-            '\quad': '\quad ',
-            '\leq': '\leq ',
-            '\pm': '\pm ',
-            '\\varmathbb': '\mathbb ',
-            '\in fty': '\infty',
-            '\mu': '\mu ',
-            '\cdot': '\cdot ',
-            '\langle': '\langle ',
-            '\pm': '\pm '
+            r'\bm': r'\mathbf ',
+            r'\eqno': r'\quad ',
+            r'\quad': r'\quad ',
+            r'\leq': r'\leq ',
+            r'\pm': r'\pm ',
+            r'\varmathbb': r'\mathbb ',
+            r'\in fty': r'\infty',
+            r'\upmu': r'\mu ',
+            r'\mu': r'\mu ',
+            r'\cdot': r'\cdot ',
+            r'\langle': r'\langle ',
         }
     
     def try_remove_newline(self, text: str) -> str:
@@ -184,10 +184,13 @@ class MarkdownConverter:
         - Replace newlines within formulas with \\
         """
         try:
-            text = text.replace(r'\upmu', r'\mu')
-            for key, value in self.replace_dict.items():
-                text = text.replace(key, value)
-            return text
+            # TeX control words consume all following ASCII letters; a control
+            # symbol (such as a double backslash) consumes the next character.
+            return re.sub(
+                r'\\in fty(?![A-Za-z])|\\[A-Za-z]+|\\.',
+                lambda match: self.replace_dict.get(match[0], match[0]),
+                text,
+            )
         
         except Exception as e:
             print(f"_process_formulas_in_text error: {str(e)}")
@@ -295,9 +298,7 @@ class MarkdownConverter:
                 text = replace_repeated_cdots(text)
                 return f"{text}\n\n"
 
-            text = text.strip('$').rstrip("\ ").replace(r'\upmu', r'\mu')
-            for key, value in self.replace_dict.items():
-                text = text.replace(key, value)
+            text = self._process_formulas_in_text(text.strip('$').rstrip("\\ "))
             processed_text = '$$' + text + '$$'
             return f"{processed_text}\n\n"
         
